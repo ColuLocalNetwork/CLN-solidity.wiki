@@ -1,230 +1,101 @@
-# Mechanical Market Maker
+## Community Currency issuance with CurrencyFactory
 
-## Concept Introduction
+ Now let's proceed to really interesting stuff of creating new Community Currency. We are going to do this by interacting with the `CurrencyFactory`, one of the contracts created by Colu for currency issuance.
 
-What is a market maker, or should I say who is this? Let's look into [wikipedia](https://en.wikipedia.org/wiki/Market_maker) for a proper definition:
+### Community Currency issuance
+ In MyEtherWallet I go to the "Contracts" tab, and fill the contracts address. Then I need to get the contract's ABI ([WTF is ABI?](https://github.com/ethereum/wiki/wiki/Ethereum-Contract-ABI)). All of Colu's contracts are verified on Etherscan, so they contain their ABI's in the "Contract Source" tab. I search `CurrencyFactory` address in Etherscan, and copy the ABI from there to paste it in MyEtherWallet "ABI / JSON Interface" field. Pressing "Access" I can select any of the contract's function and the fields to fill in are generated accordingly. MyEtherWallet knows how to do this thanks to the provided ABI.
 
->A market maker or liquidity provider is a company or an individual that quotes both a buy and a sell price in a financial instrument or commodity held in inventory, hoping to make a profit on the bid-offer spread, or turn
+ This is how it looks at Etherscan:
 
-Maybe some of the readers are proficient in economy, but I suppose some are not. So before writing about Colu's market making I'd like to explain this broad definition.
+ ![ABI](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/abi.png)
 
-To "quote" just means to give a specific price for a commodity. And the market maker gives both buy and sell prices. While most of the traders buy or sell a commodity, the market maker is willing to do both. Strange, but let's give an example everyone is acquainted with - the dollar/"your local currency" exchange booth. When I traveled to Mexico I used them multiple times along the way, trading dollars to pesos. Each one of them have provided a different exchange rate and it was kind of hard to find an optimal one. You can read more about [spread](https://en.wikipedia.org/wiki/Bid%E2%80%93ask_spread), but I guess you can imagine how these guys make money.
+You can go over contract's functionality in MyEtherWallet, or read the [reference](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/CurrencyFactory.md) in our docs. The reference also contains developers comments, and we will improve it as time goes by. But we're here to issuance our Community Currency, so let's proceed.
 
+The function to issue a currency is called, not surprisingly, `createCurrency`. You need to specify four parameters to call it: `name`, `symbol`, `decimals` and `totalSupply`. They all are part of the [ERC20](https://theethereum.wiki/w/index.php/ERC20_Token_Standard) token standard. Yes, all community currencies issued by CLN contracts are ERC20-compliant (and [ERC667](https://github.com/ethereum/EIPs/issues/677) also). Generally, this means that they can be easily added and used by any ERC20 wallet.
 
-Giving both buy and sell prices is what "builds the market", making the commodity easily tradable. Without such exchange booths, it would be pretty hard to exchange currencies. Especially for tourists who don't have much connections in the country. This leads to the notion of [liquidity](https://www.investopedia.com/terms/l/liquidity.asp):
-
-> Degree to which an asset or security can be quickly bought or sold (Investopedia)
-
-Currencies and stocks have got high liquidity that supported by various market players, they are very fast to exchange. Real estate liquidity is much lower, for example it takes much more effort to sell a house. To be useful, currency should have a superb liquidity, and there's were community currencies in general fail. A community currency have got a limited amount of holders by it's definition. As you saw in the [previous part](1_CurrencyFactory.md) it can be just the issuer.
-
-It was a crucial issue to solve to get the local economy running. So the autonomous liquidity provider, or how we call it - a Mechanical Market Maker, was initiated. Mechanical Market Maker provides immediate exchange between CLN and the Community Currency, while the exchange rate is calculated by a mathematical formula. With every Community Currency issued, a dedicated Market Maker is created. In contrast to market maker's definition, this Market Maker doesn't make profit, but solely provides liquidity. As we saw in the previous part, extracting CLN from the `CurrencyFactory` resulted in the initial amount of CLN. Implemented as smart contract you only pay for Gas to subsist the Ethereum platform.
-
-Colu is not the only one in the autonomous liquidity domain. With the evolution of smart contracts, many others like [Bancor](https://www.bancor.network/) or [Stablecoin](http://cdetr.io/smart-markets/), have presented their ideas, formulas and liquidity providers. Though every technology must be viewed in the context of the problem it solves. Infinite number of formulas are possible, but our aim was to conceive one that assist in the development of local communities.
+- I call my currency `CommunityCurrency`
+- Set the symbol accordingly to `CC`
+- Define decimals to 18 (this is the standard). This means that `CC` token will be divisible to 18 places after the dot.
+- Total supply defines how much `CC` tokens will be issued. Let's define a total supply of one million tokens, 1e6 * 1e18 = 1000000000000000000000000. This means that one million "full" `CC` coins will be created, every token divisible up to 18 places.
 
 
-### Recap
+This is how it looks at MyEtherWallet:
 
-After such an introduction, let's get back technical. In the last chapter we issued a new currency and exchanged CLN to CC calling `insertCLNtoMarketMaker`. Do you remember that [transaction](https://ropsten.etherscan.io/tx/0x350fe7bad490baa8a0446c8f5f76bb913b8238fcd882832bb7b4b3e354d1b9c6)? Here I exchanged 1000 CLN for ~1339 CC. But if the currency was created with a different supply, the exchange rate is going to be different too. [Mark](https://twitter.com/smargon), for example, [created](https://etherscan.io/tx/0xe444c7b274e937bf97484d480c6eb5d0859e5754164ea911c68138280364234d) a currency with a total supply of 10,000. So for 100 CLN he [received](https://etherscan.io/tx/0xb565b4f820efd0298158d023a43ef28b9cfc5caf62b4a1fc17bf0169a324003f) only ~3 TAC (his Community Currency). We will dive soon into the "why", but the intuition here is because his currency has much smaller supply, every TAC token is much more valuable than my CC.
+![mew_createCurrency](../assets/mew_createCurrency.png)
 
+I click on "WRITE". You don't send ETH to any of CLN contracts, so I set the amount to send to 0, and the Gas Limit to 200000. Checking again that I'm on the right network I click Yes.
 
-In the last tutorial's chapter we eventually open the market for public. As a recap let's explore `CurrencyFactory` through Etherscan's [Read Smart Contract](https://ropsten.etherscan.io/address/0x7b2cbec58653aaf79842b80ed184b2ecb4e17d59#readContract) tab. Here you see contract's data and the read-only functions that can be called because they don't mutate the contract's state. My CC address is `0x8611c307F3b88040Aa4E73E8e2c5DB303ca81701`, let's see if `CurrencyFactory` supports this token. I fill this address in the field next to `supportsToken` function and press query. Here's how it looks:
+This is my [transaction](https://ropsten.etherscan.io/tx/0x83e96a696110172da2cf7d0afa11bd7415f6737dbbd51d3055ac609cfe12b206). Looking closely into it you can see that:
 
-![etherscan_read](../assets/etherscan_read.png)
+- The transaction sent from my account ([0x0d4df041db](https://ropsten.etherscan.io/address/0x0d4df041dbef6ffc0e444a4a213774adb0c118c2)) to the `CurrencyFactory`.
+- The internal invoked contract is the new Community Currency. It says that 1000000 `CC` (the total supply) got transferred from `CurrencyFactory` to some [unknown contract](https://ropsten.etherscan.io/address/0xb3f9a85d00fcb75be507da5efc0b91ed221e9bb9).
+- My Community Currency contract address is [0x8611c307F3b88040Aa4E73E8e2c5DB303ca81701](https://ropsten.etherscan.io/address/0x8611c307f3b88040aa4e73e8e2c5db303ca81701), save the address of your Community Currency cause we're going to use it soon.
 
-You can see that the answer for `supportsToken` is `true`. So we're good. CLN and all tokens that were created using the `CurrencyFactory` are supported. After that I put the same address and query the `currencyMap`, and receive data related to the currency: name, decimals, totalSupply, etc. You can see it above, under "[currencyMap method Response]". I can be assured that this is indeed the currency I created cause I'm the owner. This is also a quick way to get `MarketMaker` address, it appears as `mmAddress` field.
+So what happened here?
 
-## Interacting the Market Maker
-
-I created a new Ethereum [account](https://ropsten.etherscan.io/address/0x28ef70800b19b3bf15bf8210f351a95f15613aeb) and transferred there some CLN and Ether. While my first account was the token issuer, that one represents a community member.
-
-Now let's interact directly with the `MarketMaker` contract. Opening the contract in Etherscan I see it's not verified and there's no ABI in the "Contract Code" tab, just the bytecode. Why is that :confused:? If we remember the first part, that contract was created by the `CurrencyFactory` when I issued the Community Currency. Contract verification is a process done manually by a developer (most of the time), we can't expect every contract to be verified.
-
-Fortunately, `MarketMaker`'s logic sits in the [EllipseMarketMakerLib](../reference/EllipseMarketMakerLib.md) contract. Every dedicated `MarketMaker` holds data that relates to the concrete Community Currency, but uses the logic of `EllipseMarketMakerLib` to calculate the exchange rate. This makes creation of new currencies relatively inexpensive, because less logic in contract means less data, means less fees. In particular, this means that `EllipseMarketMakerLib` [contract](https://ropsten.etherscan.io/address/0x30724fa809d40330eacab9c7ebcfb2a0058c381c#code) and `MarketMaker` have the same ABI. So I use `EllipseMarketMakerLib`'s' ABI for the contract address of my `MarketMaker`. Here's a screenshot to bear the confusion you might have:
-
-![mew_MarketMaker](../assets/mew_MarketMaker.png)
-
-Also you can see that I call contract's function  `openForPublic`, to be sure that I can exchange CLN/CC through this contract. I'm not sending a transaction because it's a `view` (read-only) function, but we already used `view` functions before when we interacted with `CurrencyFactory` on Etherscan. These function calls interact with the Ethereum platform trough [JSON-RPC](https://github.com/ethereum/wiki/wiki/JSON-RPC) and don't get propagated to every node, so there's no Gas to pay.
-
-Another `view` function I want to try is `getCurrentPrice`, calling it I get an answer of 569672901914775677. This means that for 1 CLN we get 569672901914775677 / 1e18 = ~0.57 CC. It's a bit clumsy, but was implemented that way because Solidity's lack of support for real numbers.
+- `CurrencyFactory` created the CC. As the token creator the `CurrencyFactory` contract was made the owner of all the supply.
+- `CurrencyFactory` created the `MarketMaker`, that's the unknown contract we saw! `MarketMaker` is used to exchange CLN/CC. More about it later.
+- `CurrencyFactory` moved all CC supply to the `MarketMaker`. As an exchange provider it's reasonable that the MM will hold all the CC.
 
 
-Just like I did in part one of the tutorial, I need to approve `MarketMaker` to use my CLN. I call `approve` function of [ColuLocalNetwork](../reference/ColuLocalNetwork.md) contract, fill in the amount I wish to exchange and specify `MarketMaker` address as the spender. If you aren't sure why we're doing this, please read "A Few Words About ERC20" section of the first part.
+### Exchanging CLN for CC
 
-Investigating [transaction's](https://ropsten.etherscan.io/tx/0x4d59b4e0dfe3e853e94e0515bda6a0cac921b5db54ad52b2edf950d7c1c574d4) arguments you can see that the first one is my `MarketMaker` address - `000000000000000000000000b3f9a85d00fcb75be507da5efc0b91ed221e9bb9` and the second is the amount in hex (0xde0b6b3a7640000 = 1e18).
-
-
-The function that exchanges CLN/CC is called, surprisingly, `change`. There are multiple implementations with different arguments, I choose one that takes 3 arguments:
--  `_fromToken` -  [ColuLocalNetwork](../reference/ColuLocalNetwork.md) address.
--  `_inAmount` - the amount of tokens I want to exchange.
--  `_toToken` - the address of my `CommunityCurrency`
-
-![mew_change](../assets/mew_change.png)
-
-Let's sign and send the transaction. Oh, look at [that](https://ropsten.etherscan.io/tx/0x9e3ef01e47e4a1d6af4d1fbcbcca6f0b7ed287476bddd7a26c174e97ae68788d), I did receive ~0.57 CC in exchange of 1 CLN.
-
-Let's check again the CLN/CC exchange rate, I call `getCurrentPrice` again and get a slightly different price! It returns now 569388278636115886, the delta is 569672901914775677 - 569388278636115886 = 284623278659791. We need to divide it by 1e18, so it gives a change of 0.00028. This means that now we receive less CC for CLN. It's small, but we see that our CC is getting more expensive. That's the Mechanical Market Maker in action
-
-The most observant of you might have noticed that in the last transaction I exchanged 1 CLN for 0.56953055471532534 CC. Let's multiply it by 1e18 to align with other values. 0.56953055471532534 * 1e18 = 569530554715325340, I call this `actualRate`. Then:
-
-> 569672901914775677 > 569530554715325340 > 569388278636115886
-
-Which means:
-
-> getCurrentPrice_before > actualRate > getCurrentPrice_after
-
-I see that actually I exchanged for a slightly different rate than `getCurrentPrice`. Is someone fooling around with me :monkey_face:?
-
-The exchange rate of CLN/CC is a function with multiple variables, we'll get to this later. What's important to grasp is that it's defined continuously for every wei (smallest indivisible unit) in the domain. So the exchange rate changes with every inserted wei of CLN. When I inserted 1 CLN It was actually 1e18 wei, and every wei got exchanged for an individual price. If it reminds you of something you're right - it's good old calculus. To calculate the `actualRate`, I need to calculate a definite integral of the `getCurrentPrice` function. I stop myself here and refer you to [whitepaper's appendix](https://cln.network/pdf/cln_whitepaper.pdf) for a complete explanation.
+Nice, we created a currency but all of it is locked in some `MarketMaker`. We should send CLN to get us some of that crypto-dough. But if we just send CLN to the `MarketMaker` it will have no slightest idea what we want. It will be hard to get this money back, so **don't** do this. Instead, there are two functions on the `CurrencyFactory` that designed exactly for that - `insertCLNtoMarketMaker` and `extractCLNfromMarketMaker`, we need the former.
 
 
-But actually there's a simple way. I'll explain how it works in the next section, for now we just use the `quote` function. It calculates the exact amount of CC you will get for the specific amount of CLN (and vice versa). Let's say I want to buy 1000 CLN (1e21 wei), first I do:
+#### A Few Words About ERC20
 
-![mew_quote](../assets/mew_quote.png)
-
-It means that now for 1000 CLN I'm getting 471765614363247798186 / 1e18 = ~471.76 CC. Do you remember that in the first part I've got 1139 CC for 1000 CLN? That change is pretty rough because there's an edge case when the CC is issued (no CLN have been inserted).
-
-Now after I know for sure how much CC I'll get for 1000 CLN, let's do the trade. But what if between the time when I checked the quote and called `change` function, someone else exchanged CLN to CC before me? I'll get different CC amount! Sometimes it can be more (if CC is traded for CLN), but sometimes less. Am I ok with less? If yes how much less I'm ok with? Of course this difference is significant only on some edge cases, but we got that covered too.
-
-First, let's approve 1000 CLN for the `MarketMaker`'s allowance. After this is done I'll take again `EllipseMarketMakerLib` ABI to contact with my dedicated `MarketMaker`. Now I'm going to call a different implementation of `change`. One that receives 4 arguments, 3 of them are the same and `minReturn` is the new one. With this argument I specify the minimum amount of tokens I agree to receive in return. If the exchange rate changed and I'm going to receive less than `minReturn`, the deal is canceled and the transaction is reverted. I just pay for the Gas.
-
-I want to make sure that I don't get less than the value that was promised by `quote`. So I fill 471765614363247798186 (`quote`'s answer') in `minReturn` argument. After a while, checking the [transaction](https://ropsten.etherscan.io/tx/0x6c711ea96f507a8e71330fb5a3f4b675c81eda3083a2b2b707217802f199e673) I see that this is exactly the amount of tokens I got. Looks solid.
-
-Now let's try to exchange another 1000 CLN for the same exchange rate. I know this is impossible but for once I want to demonstrate you a failing transaction. Actually Ethereum doesn't give a reason why the [transaction failed](https://ropsten.etherscan.io/tx/0x1bc68cacb5bf67dcb0d3c0ee8eedf124171aadeaaa52f5107f5806649aa31a05), so you should trust me on that one. But when I run again `quote` for 1000 CLN I get a `returnAmount` of ~366 CC, so this makes sense.
-
-
-## The Math Behind
-
-The last thing I want to cover is the formula itself. If you want to have a deep understanding of the math I advise you to read the whitepaper's [appendix](https://cln.network/pdf/cln_whitepaper.pdf).
-
-### The Ellipse
-
-Theoretically, the Market Maker can work with any pair of currencies, but for our use case the first currency is always CLN and the second one is the Community Currency. As I explained before, there are multiple Community Currencies with a dedicated Market Maker for each one. But each CC uses CLN as backup currency, so through CLN you can exchange CC1 for CC2 in two hops.
-
-There are four variables that affect the exchange rate:
-- S1 - total supply of the first currency, the CLN. Namely, the number of CLN tokens issued, we can consider it as a constant.
-- S2 - total supply of the second currency, the CC. It's defined when the currency is created, and is also a constant.
-- R1 - the reservoir of the first currency held by the Market Maker. Initially it's zero cause no CLN is inserted.
-- R2 - the reservoir of the second currency held by the Market Maker. Initially all the CC's total supply is in the reservoir, so R2 = S2.
-
-These four variables should apply to the formula:
-
-![ellipse](../assets/formulas/ellipse.gif)
-
-As I said, S1 and S2 are constants. So if denoted `x = S1 - R1` and `y = S2 - R2`, we get an [ellipse equation](https://en.wikipedia.org/wiki/Ellipse#Equation), that's why the contract is called Ellipse Market Maker :open_mouth: !
-
-Let's check that the formula holds at least for a couple of cases:
-
-#### Issuance
-After the issuance we know that:
+Before calling this function I need to approve `CurrencyFactory` to use my CLN tokens. I want to explain the part of ERC20 standard that is relevant for this tutorial. If you understand `approve`, `allowance` and `transferFrom` methods you can skip this section. We start with `approve`:
 
 ```
-R1 = 0
-R2 = S2
+approve(address _spender, uint256 _value) returns (bool success)
+Allow _spender to withdraw from your account, multiple times, up to the _value amount
 ```
 
-Let's substitute this to the formula
-```
-=> (S1 / S1) + (S2 - S2 / S2) = 1
-
-=> 1 = 1
-```
-Q.E.D. :white_check_mark:
-
-#### 1000 CLN inserted
-
-Let's take the parameters from the issuance in tutorial's first part. The constants are:
+Basically, it's like saying to the contract  "Hey contract, if someone named *spender* will try to use up to *value* of my tokens, it's ok, I approve it". In our case *spender* is `CurrencyFactory`. There's also the `allowance` function:
 
 
 ```
-S1 = 1540701333592592592592614116
-S2 = 1e24
- ```
-
-I inserted 1000 CLN to the R1 reservoir and got back ~1139 CC from R2 reserve. That say:
-
-```
-R1 = 1e21
-R2 = 1e24 - 1,139.346173578872162244e18 = 9.988606538264211e23
+allowance (address *_owner*, address *_spender*) constant returns (uint256 remaining)
+Returns the amount which _spender is still allowed to withdraw from _owner
 ```
 
-
-After the substitution we see that the first part of the formula is really close to 1 and the second part close to 0:
-
-```
-~1 + ~0 = 1
-```
-Q.E.D. :white_check_mark:
-
-
-### Current Price Formula
-
-Showing you just the derived formula for `getCurrentPrice`, it is:
-
-![price](../assets/formulas/price.gif)
-
-Oh don't ask me how we did this (read the whitepaper). The important thing here is because S1 and S2 are constants, price is expressed as a function of R1. And this is great because, as you know, one variable functions are simple and easy to use.
-
-##### getCurrentPrice_before
-
-That's the first time we checked `getCurrentPrice`. I inserted 1000 CLN before so all variables from last section still hold. I substitute the variables and calculate:
+Also, to withdraw these funds the user (or contract) will have to call `transferFrom`:
 
 ```
-price = 0.5696729019147757
+transferFrom(address _from, address _to, uint256 _value) returns (bool success)
+Send _value amount of tokens from address _from to address _to
 ```
 
-Comparing this price to a `getCurrentPrice` answer, we're getting a really close numbers. I did my calculations using python, which uses floating point to store real numbers, while Solidity stores all numbers as natural ones. This makes Solidity's calculation more accurate than mine. Python even doesn't see the difference between the two results, but calculating the diff in [wolframalpha](http://www.wolframalpha.com/input/?i=569672901914775677+%2F+1e18+-+0.5696729019147757) I can see that the diff is `-2.3e-17`. I hope it shows that the contract's calculations are more accurate than mine :sweat_smile:.
 
- I think you're getting the point and can calculate `getCurrentPrice_after` by yourself :wink:. But I want to assure you that the price is much more stable than we saw. `getCurrentPrice` returns the exchange rate of CLN to CC, as we saw that gave us  `1 CLN => ~0.57 CC`. I wish to present a reverse exchange of CC to CLN, to show CC's growth of value. The formula for that is just `1 / getCurrentPrice`, now let's see some graphs I've drawn.
+Remember how we called `createCurrency`? Now we'll do the same with the `ColuLocalNetwork` token. I open again the "Contracts" tab of MyEtherWallet, fill in `ColuLocalNetwork` address and upload its ABI. After gaining access to contract's functions, I select `approve`, filling 1000 * 1e18 = 1000000000000000000000 (1000 CLN) as value and `CurrencyFactory` address as the spender. Here's another screenshot, just for you:
 
- CC Price with CLN reservoir from 1 to 10000 CLN:
+![mew_approve](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/mew_approve.png)
 
- ![CC_price](../assets/graphs/CC_price.png)
+I check everything is correct and click send, easy. I didn't use it in the screenshots, but MyEtherWallet also supports the [scientific notation](https://en.wikipedia.org/wiki/Scientific_notation). It means that instead 1000000000000000000000 you can just write 1e21.
 
-As you see, initially the price climbs steeply, but then the amplitude kind of stays the same.
+There's one more thing you need to know about `approve`. To change the approved amount, first you need to set the allowance to zero (approving zero for this account) and then send approve again with the new value. Otherwise your transaction will fail without a reason (like every failed transaction in Ethereum). This is done to prevent a special kind of attack, [look here](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20.md#approve ) for more info.
 
-That's the same function over the domain of 1 to 1e6:
-
-![CC_price2](../assets/graphs/CC_price2.png)
-
-It's important to note that the maximum for CLN reserve is S1 and not 1e6, but you see the pattern. I call this pretty stable.
-
-### Calculating Quote
-
-As we saw before, `quote` function calculates how much of token1 received in exchange for certain amount of token2. For now we are interested in exchange of CLN to CC, but the CC to CLN exchange is calculated in the same way. Let's follow `quote` logic and calculate ourselves how much CLN I received in return.
-
-If we poke a little the ellipse equation we can present a formula for R2:
-
-![reservoir2](../assets/formulas/reservoir2.gif)
+#### Inserting CLN to the CurrencyFactory
 
 
-This is the formula that `quote` internally uses, it's even implemented in the smart contract as `calcReserve` function.
+After the `approve` transaction is confirmed I can eventually call `insertCLNtoMarketMaker`. I do the same process again, this time for `CurrencyFactory`, and after the ABI is loaded I select `insertCLNtoMarketMaker` function. There's actually two functions with the same name (this is Solidity's function overloading feature), and I need the one that received both `token` and `clnAmount`. Maybe we'll talk later about the second one. In the token field I paste the `CommunityCurrency`'s address, and put the same 1000 * 1e18 for the amount field.
 
-Before, I inserted 1000 CLN through `CurrencyFactory` and 1 CLN through `MarketMaker` directly. So whereas I want to insert another 1000 CLN, `MarketMaker` was already holding 1001 CLN. So we have:
+Viewing the [transaction](https://ropsten.etherscan.io/tx/0x350fe7bad490baa8a0446c8f5f76bb913b8238fcd882832bb7b4b3e354d1b9c6) you may think some complex stuff happened there. Well, I'll try to sum it up.
 
-```
-S1 = 1540701333592592592592614116
-S2 = 1e24
-R1 = 2.001e21
-R2_before = 1e24 - 1,139.346173578872162244e18 - 0.56953055471532534e18
-=> R2_before = 9.98860084295866412512416e23
-```
+- `CurrencyFactory` transfers the CLN to itself. `CurrencyFactory` can do this cause I gave it an allowance for that before.
+- Then it transfers the tokens to `MarketMaker` letting him do his mathematical magic. More technically speaking it approves the `MM` to use `CLN`, and calls `MM`'s  `change` function.
+- In return the `CurrencyFactory` receives `CC` tokens.
+- It sends the tokens back to the sender.
 
-It turns out we have bounded values for S1, S2 and R1. This leaves R2 the only free variable with one positive value to satisfy the equation.
+As you see, `CurrencyFactory` is really just an intermediary that calls `MarketMaker` and holds some data about issuances. The bottom line is I've got around 1,139 `CC` for 1000 `CLN`. Now I'll add my `CC` token to MyEtherWallet, so I can easily see my tokens. I encourage you to do this with your Community Currency also, just for fun as I say.
 
-I've got tired of working with python because of the accuracy problem, so I'll do the math this time in wolframalpha. As you can <a href="http://www.wolframalpha.com/input/?i=1e24+(1+-+sqrt(1+-+((1540701333592592592592614116+-+2.001e21)+%2F+1540701333592592592592614116)+%5E+2)">see</a>:
+You can call `insertCLNtoMarketMaker` multiple times, exchanging more CLN for your home-baked Community Currency. By the way did you notice that the CLN/CC exchange rate changes? This is because as you exchange more CLN for CC, your CC becomes more valuable and so it's price grows. That's how `MarketMaker` works, we'll get into it in the second part of the tutorial.
 
-```
-R2_after = 9.983883186815031647142304e23
+You call `extractCLNfromMarketMaker` to get your CLN back. If you exchange all your CC to CLN you'll get the initial CLN amount, no CLN lost.
 
-```
+### Finish and open the market
 
-Wow that precision is very very good. Let's calculate the change of R2, this delta is the amount of tokens I will receive in exchange, exactly what I was looking for.
+Only token issuer can call `insertCLNtoMarketMaker` and `extractCLNtoMarketMaker`. For everyone else to be able to exchange CLN/CC we need to open the CC's `MarketMaker` for public usage. This is done to give sufficient time for the currency issuer. As I explained before CLN/CC rate depends on the CC demand. When the token is just created the demand for CC is low, so the currency issuer has an advantage to buy CLN for the cheapest price. Other preparations might not be related to crypto at all.
 
-
-```
-delta_R2 = R2_before - R2_after = 4.717656143632477981856e20
-```
-
-It's very close to the value retrieved by `quote`. So are we good? I think we are.
-
-That's not all, but that's all for now. See you at part 3 when we learn about the currency crowdfunding with `IssuanceFactory` :smiley:
+When issuer is ready he releases the Community Currency to the world. Let's call the function `openMarket` of the `CurrencyFactory`, giving it `CC`'s address as the argument. After the [transaction](https://ropsten.etherscan.io/tx/0x5e86f8ab823098065f7e6c172e3b3f9baaea280c9125d56b6639b7b666d8fe18) is confirmed anyone can use the `MarketMaker` contract, and the issuer has no advantage on other participants. We will learn more about `MarketMaker` functions and internal mechanism in the second part of this tutorial.
