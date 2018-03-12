@@ -1,6 +1,6 @@
 # Welcome to the CLN Wiki
 
-To learn more about CLN smart contracts, visit our [tutorial](https://github.com/colucom/CLN-solidity/wiki/CLN-Tutorial). Also, follow us on [medium](https://medium.com/colu). This wiki is a work in progress, don't give up if something is missing or incomprehensible, but contact the team. We really appreciate your feedback!
+Visit our [tutorial](https://github.com/colucom/CLN-solidity/wiki/CLN-Tutorial) to learn more about CLN smart contracts. Also, follow us on [medium](https://medium.com/colu). This wiki is a work in progress, don't give up if something is missing or incomprehensible, but contact the team. We really appreciate your feedback!
 
 
 ## Contribution guidelines
