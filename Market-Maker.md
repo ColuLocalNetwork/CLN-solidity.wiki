@@ -1,5 +1,3 @@
-# Mechanical Market Maker
-
 ## Concept Introduction
 
 What is a market maker, or should I say who is this? Let's look into [wikipedia](https://en.wikipedia.org/wiki/Market_maker) for a proper definition:
