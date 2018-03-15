@@ -9,7 +9,7 @@ As you might noticed, the currency's life cycle divided into two stages.
 
 It's important to not that in both stages the exchange rate is calculated by the the same `MarketMaker`'s formula. The only advantage that the issuer has is timing. He's the first one to use the formula and he decides when he wants to open the market for everybody else. So because of the properties of the formula the issuer has a better exchange rate.
 
-As you might have guessed, `IssuanceFactory` suggest a new model for currency issuance. First of all, and I want to say it one more time, *everyone* can participate in the issuance! Second, everyone get's the same exchange rate. How's that possible :open_mouth: ? Especially after all that stuff I told about the mechanical market making and [al that math](https://github.com/colucom/CLN-solidity/wiki/Market-Maker#the-math-behind)? Well, there's two points:
+As you might have guessed, `IssuanceFactory` suggest a new model for currency issuance. First of all, and I want to say it one more time, *everyone* can participate in the issuance! Second, everyone get's the same exchange rate. How's that possible :open_mouth: ? Especially after all that stuff I told about the mechanical market making and [all that math](https://github.com/colucom/CLN-solidity/wiki/Market-Maker#the-math-behind)? Well, there's two points:
 - That price doesn't hold for ever
 - The amount of tokens that can be bought for this stable price is limited.
 
