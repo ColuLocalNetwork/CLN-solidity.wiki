@@ -1,4 +1,5 @@
 ## Concept Introduction
+In the last episodes of the guide we [issued a currency](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory) with the `CurrencyFactory`, and [learned](https://github.com/colucom/CLN-solidity/wiki/Market-Maker#concept-introduction) the benefits of autonomous liquidity providers, especially for Community Currencies. We [walked through](https://github.com/colucom/CLN-solidity/wiki/Market-Maker### Concept Introduction
 In the last episodes of the guide we [issued a currency](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory) with the `CurrencyFactory`, and [learned](https://github.com/colucom/CLN-solidity/wiki/Market-Maker#concept-introduction) the benefits of autonomous liquidity providers, especially for Community Currencies. We [walked through](https://github.com/colucom/CLN-solidity/wiki/Market-Maker#interacting-the-market-maker) the features of `ElliplseMarketMaker`, and dived into the [math behind](https://github.com/colucom/CLN-solidity/wiki/Market-Maker#the-math-behind)  (gosh, we even realized what's that 'ellipse-thingy' means).
 
 We have got through a lot together, but be sure that I left the good parts to the end. In this chapter, I will explain the crowdfunding issuance of Community Currencies with `IssuanceFactory` contract. Without further ado, let's give the [Power to the People](https://www.youtube.com/watch?v=4Epue9X8bpc) and rock on.
@@ -14,3 +15,75 @@ As you might have guessed, `IssuanceFactory` suggest a new model for currency is
 - The amount of tokens that can be bought for this stable price is limited.
 
 So you better catch the train. But, why should the issuer create Community Currency in such way? After all, he is giving up his precedence advantage. First, he doesn't have to gather all CLN funds himself. Secondly, well, I reveal this later. But there's a bonus :wink:, remember there's an ellipse equation that must hold and just think about the math..
+
+
+ Additionaly to the CC supply the issuer also defines the CLN's reservoir (R1 in the formula). With R1 defined the only free variable is R2, which means we can calculate the exchange rate! Remember we did this in chapter 2 calling `quote`? Don't worry if it's too fast I'll do calculations later. The thing to grasp is - during all the issuance stage a *stable* exchange rate holds. So during the issuance stage you don't have to wory that someone will take the CC tokens for a better price. Same price for everybody, at least for every body that catches the train, because there is two conditions for the sale to end - sale's duration and the hardcap. When the hardcap is reached, the issuance stage is, basicaly, finished.
+
+
+
+## Contract Overview
+
+As usual, we start with loading [contract's ABI](https://ropsten.etherscan.io/address/0xd352492ebeb9fad92147a3719766d7afe38fe26e#code) into MyEtherWallet to get a quick look into its methods. If you don't remember how this is done, you can review [this section](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#community-currency-issuance). Notice that the `IssuanceFactory` contract got all functions of `CurrencyFactory`:
+
+![mew_IssuanceFactoryFunction](assets/screenshots/mew_IssuanceFactoryFunction.png)
+
+
+ it's because `IssuanceFactory` [extends](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming) `CurrencyFactory`. This means that `IssuanceFactory` and `CurrencyFactory` are similar in many ways, and the former is using internally the functions of the latter. Also an important consequence is that both of them have got a dedicated `MarketMaker` for every issued CC. On the other hand, some functionality is just blocked, for example you can't call `insertCLNtoMarketMaker` or `extractCLNfromMarketMaker` on `IssuanceFactory` (the transaction will simply fail).
+
+
+### Creating an Issuance
+
+You can call `createCurrency` on `IssuanceFactory` but it will make no sense, instead you should call `createIssuance`. I want to explain the practical difference between the two factories. With `CurrencyFactory`, after the execution of `createCurrency` the issuer is able to make the currency tradable anytime by calling  `openMarket`. The caller of `createIssuance` doesn't have such freedom, instead he installs a conditions that determine wether the issuance will be successful. If the issuance turned to be insufficient, the currency can't become tradable and it's practically useless.
+
+So let's see the `createIssuance` arguments to see what this condition is:
+
+![mew_createIssuance](assets/screenshots/mew_createIssuance.png)
+
+I already [explained](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#community-currency-issuance) the `name`, `symbol`, `decimals` and `totalSupply`. Let's explain the new ones:
+
+- `startTime` - the date when the issuance opens. The date represented at [Unix time](https://en.wikipedia.org/wiki/Unix_time), converting 1521363600 to "Human time" gives Sunday, March 18, 2018 9:00:00 AM (GMT). This is soon!
+- `durationTime` - number of seconds after `startTime` when the issuance would close. I set this to 900000, it's 10 days and 10 hours.
+
+Till now we looked into the time constraint for the issuance, but as I said the number of tokens is limited also. This is defined by:
+
+- `hardCap` - the maximum amount of CLN that can be inserted to the CC's dedicated `MarketMaker` during the issuance. When this hard cap is reached the issuance is over, even if the closing time have not reached yet.
+- `reverseAmount` - this is the CLN soft cap for the issuance. This soft cap must be reached for the issuance to become successful. As you guessed this value represents the CLN reservoir (R1) in the market making formula. `reverseAmount` must be lesser or equal than `hardCap`.
+
+Viewing the `createIssuance` [transaction](https://ropsten.etherscan.io/tx/0x7593c60cf56e6e980f8b170d103ad6891c7d5c49ca2989457ba0adb35a1d427c) you can see that it's not much differ from `createCurrency`. Let's open the [IssuanceFactory](https://ropsten.etherscan.io/address/0xd352492ebeb9fad92147a3719766d7afe38fe26e#readContract) contract in Etherscan. As I did before, I can query read-only functions in Etherscan without a wallet. Querying the created CC in the `currencyMap` I see the usual data about the currency. But there's another map I want to check, it's called `issueMap`. Cool, let's query that:
+
+![mew_readIssuanceFactory.png](assets/screenshots/mew_readIssuanceFactory.png)
+
+Under the "[ issueMap method Response ]" you see the response. This map holds additional data that describes the currency issuance. I filled most of them with the `createIssuance` transaction, the other are derived from this data.
+- `endTime` is calculated as `startTime` + `duration`.
+- `targetPrice` is the exchange rate of CLN to CC.
+ and the amount of the CLN raised. 254764970653110149 is a big number, but 18 digits are actually used for precision (Solidity can store only integers). So the exchange rate is 254764970653110149 / 1e18 = ~0.254. This means for the issuance 1 CLN = ~0.254 CC.
+- `clnRaised` is the amount of CLN raised for the issuance.
+
+
+### Participating in the issuance
+
+The one thing you should already known is that before proceeding you should approve `IssuanceFactory` as the spender of yours CLN. If you don't sure about that, here's the [particular section](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#a-few-words-about-erc20) from part one about ERC20 tokens. I [approved](https://ropsten.etherscan.io/tx/0x1d1c83d35bedacf2dbc1a18afdd27637dffdb7e614ab3e3e5e9824a44d01799f) 3000 CLN.
+
+Now I call the `participate` function of `IssuanceFactory`. There's multiple implementations for this function, and I take the one which takes two parameters - `token` and `clnAmount`. Maybe someday I'll have the time to talk about those functions with less arguments. They are intended for further smart contract development, so as users we can ignore them. Backing to business, I participate with 1000 CLN.
+
+![mew_participate](assets/screenshots/mew_participate.png)
+
+The [transaction](https://ropsten.etherscan.io/tx/0x11d2da2e2b9c83966996d49c4e08912a700d5d3cbdf21dc8d7b472f7ae98b2b6) looks pretty interesting, it really reminds the [insertCLNtoMarketMaker](https://ropsten.etherscan.io/tx/0x350fe7bad490baa8a0446c8f5f76bb913b8238fcd882832bb7b4b3e354d1b9c6) transaction we did in [part one](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#inserting-cln-to-the-currencyfactory). As before, 1000 CLN have transferred from my account to the `IssuanceFactory` and then to the dedicated `MarketMaker`. In return ~ 1139 CC was released from the `MarketMaker` to `IssuanceFactory`, but then just ~254 CC was sent to back to me.  Interesting 🤔.. I think I was hopping for more seeing that bunch of CLN got released. But this aligns with the promised exchange rate, 1000 CLN * ~0.254 = ~254 CC.
+
+Should I regret this rate? An an issuer, it depends, I could create the currency by myself with `CurrencyFactory`, grabbing all the excessive CLN tokens. But I'll lose having the community as the initial currency stakeholders, this is important. Also remember the bonus I promised? we're getting into it. But as a participant there's nothing to regret cause this functionality was allowed to the issuer only. By the way, notice that the exchange rate of 1000 CLN to ~1139 CC is exactly the same as the one of `insertCLNtoMarketMaker` from chapter one. This is happened because the supplies and reservoirs of the [CommunityCurrency](https://ropsten.etherscan.io/token/0x8611c307f3b88040aa4e73e8e2c5db303ca81701) and the [CrowdCoin](https://ropsten.etherscan.io/token/0x5fa2af694766270f1abc4f9f59b6e53f92b2cca1) were the same at the moment of exchange.
+
+Now I'll participate with another [account](https://ropsten.etherscan.io/address/0x28ef70800b19b3bf15bf8210f351a95f15613aeb) to show that: *a)* the exchange rate is stable, *b)* everyone can participate :smiley:. After [approving](https://ropsten.etherscan.io/tx/0xbdf684f77fa25f2552bd9bc8fad57f8d867561886b65083fdb8c6c6d68a80908) 1000 CLN for my other wallet, I'm participating in the same issuance. So here 1000 CLN were exchanged to ~471 CC by the `MarkerMaker`, but I still got the same ~254 CC that were promised. You can see how fast the exchange rate drops, but that should not surprise you after we dived into [the math behind](https://github.com/colucom/CLN-solidity/wiki/Market-Maker#the-math-behind) in chapter two. I can conclude that even if the exchange rate will be less that 0.254 CC for 1 CLN, the participant still get the promised exchange rate. This CLN "refund" will come from the first transactions that were conducted with better exchange rates.
+
+To sum up, `MarketMaker` provides a variable exchange rate that is especially steep when the currency is created. This is good for a market, but during the issuance we are looking for more stable model, the currency is not tradable anyway, so we can allow it without risks involved. The `IssuanceFactory` is acting like a custodian during the issuance: it holds the CLN surplus at first, and completes the CLN shortage later. This smooths the exchange rate, and, graphically speaking, turns the `MarketMaker` curve into a horizontal line without a slope.
+
+
+### Call For Action
+
+In the following days my currency might raise the minimum of 5000 CLN tokens and become the first currency issued by the CLN community. On other hand, it might fail and become a useless combination of bits, kept on the Ethereum platform just as a record of history. Who's deciding? You!
+
+Can I put Uncle Sam poster here? Well I think I can.. So I want *you* for the CrowdCoin:
+
+![Uncle_Sam](https://upload.wikimedia.org/wikipedia/commons/f/f3/Uncle_Sam_%28pointing_finger%29.jpg)
+
+
+*DISCLAIMER*: If you don't want CrowdCoin, feel free to participate in the issuance of other currency, or create your own one. Actually, even if you bough CrowdCoin, I pursue you to do the whole tutorial on your own.
