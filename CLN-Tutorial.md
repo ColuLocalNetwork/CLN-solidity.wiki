@@ -17,7 +17,7 @@ The tutorial is divided to several parts:
 - [Acquiring CLN](https://github.com/colucom/CLN-solidity/wiki/Acquiring-CLN) - Prerequisite for contracts usage.
 - [Currency Factory](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory) - Community Currency issuance by an individual issuer.
 - [Market Maker](https://github.com/colucom/CLN-solidity/wiki/Market-Maker) - the internal mechanics of CLN and Community Currency exchange.
-- Issuance Factory - Community Currency issuance in a crowdfunding model.
+- [Issuance Factory](https://github.com/colucom/CLN-solidity/wiki/Issuance-Factory) - Community Currency issuance in a crowdfunding model.
 
 ## Contract Addresses
 
