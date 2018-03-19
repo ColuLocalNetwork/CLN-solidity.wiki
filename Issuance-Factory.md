@@ -72,7 +72,7 @@ To sum up, `MarketMaker` provides a variable exchange rate that is especially st
 
 In the following days my currency might raise the minimum of 5000 CLN tokens and become the first currency issued by the CLN community. On other hand, it might fail and become a useless combination of bits, kept on the Ethereum platform just as a record of history. Who's deciding? You!
 
-Can I put Uncle Sam poster here? Well I think I can.. So I want *you* for the CrowdCoin:
+Can I put Uncle Sam poster here? Well I think I can.. So I want *you* for the [CrowdCoin](https://ropsten.etherscan.io/token/0x5fa2af694766270f1abc4f9f59b6e53f92b2cca1):
 
 ![Uncle_Sam](https://upload.wikimedia.org/wikipedia/commons/f/f3/Uncle_Sam_%28pointing_finger%29.jpg)
 
