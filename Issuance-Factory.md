@@ -35,7 +35,7 @@ So let's see the `createIssuance` arguments to see what this condition is:
 
 I already [explained](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#community-currency-issuance) the `name`, `symbol`, `decimals` and `totalSupply`. Let's explain the new ones:
 
-- `startTime` - the date when the issuance opens. The date represented at [Unix time](https://en.wikipedia.org/wiki/Unix_time), converting 1521363600 to "Human time" gives Sunday, March 18, 2018 9:00:00 AM (GMT). This is soon! By the way, I used [EpochConverter](https://www.epochconverter.com/) to covert dates to Unix time and backwards. Just be aware of the difference between your local time and GMT.
+- `startTime` - the date when the issuance opens. The date represented at [Unix time](https://en.wikipedia.org/wiki/Unix_time), converting 1521363600 to "Human time" gives Sunday, March 18, 2018 9:00:00 AM (GMT). This is soon! I used [EpochConverter](https://www.epochconverter.com/) to covert dates to Unix time and backwards. Just be aware of the difference between your local time and GMT.
 - `durationTime` - number of seconds after `startTime` when the issuance would close. I set this to 900000, it's 10 days and 10 hours.
 
 Till now we looked into the time constraint for the issuance, but as I said the number of tokens is limited also. This is defined by:
