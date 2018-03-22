@@ -103,4 +103,4 @@ If you don't sure how much CC tokens you have, you can call the read-only `balan
  - In the opposite direction, 1000 CLN transferred from the `MarketMaker` to `IssuanceFactory`.
  - then `IssuanceFactory` transferred that 1000 CLN back to me.
 
- Sweet, I've got my CLN back. No money lost :ok_hand:. But what's the future of my BadCoin? There's no way to acquire more coins - the issuance is over so no once can participate anymore, and the `MarketMaker` can't be open. Though the `IssuanceFactory` will continue to hold the token's data forever, practically, the BadCoin become a part of history.
+ Sweet, I've got my CLN back. No money lost :ok_hand:. But what's the future of my BadCoin? There's no way to acquire more coins - the issuance is over so no once can participate anymore, and the `MarketMaker` can't be open. Though the `IssuanceFactory` will continue to hold the token's data forever, the BadCoin have become a part of history.
