@@ -21,7 +21,7 @@ So you better catch the train. But, why should the issuer create Community Curre
 
 As usual, we start with loading the [contract's ABI](https://ropsten.etherscan.io/address/0xd352492ebeb9fad92147a3719766d7afe38fe26e#code) into MyEtherWallet to get a quick look into its methods. If you don't remember how this is done, you can review [this section](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#community-currency-issuance). Notice that the `IssuanceFactory` contract has all the functions of `CurrencyFactory`:
 
-![mew_IssuanceFactoryFunction](assets/screenshots/mew_IssuanceFactoryFunction.png)
+![mew_IssuanceFactoryFunction](assets/chapter_3/screenshots/mew_IssuanceFactoryFunction.png)
 
 it's because `IssuanceFactory` [extends](https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)) `CurrencyFactory`. This means that `IssuanceFactory` and `CurrencyFactory` are similar in many ways, and the former is using internally the functions of the latter. Also an important consequence is that both of them have a dedicated `MarketMaker` for every issued CC. On the other hand, some functionality is just blocked, for example you can't call `insertCLNtoMarketMaker` or `extractCLNfromMarketMaker` on `IssuanceFactory` (the transaction will simply fail).
 
@@ -31,7 +31,7 @@ You can call `createCurrency` on `IssuanceFactory` but it will make no sense, in
 
 So let's see the `createIssuance` arguments to see what this condition is:
 
-![mew_createIssuance](assets/screenshots/mew_createIssuance.png)
+![mew_createIssuance](assets/chapter_3/screenshots/mew_createIssuance.png)
 
 I already [explained](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#community-currency-issuance) the `name`, `symbol`, `decimals` and `totalSupply`. Let's explain the new ones:
 
@@ -45,7 +45,7 @@ Till now we looked into the time constraint for the issuance, but as I said the 
 
 Viewing the `createIssuance` [transaction](https://ropsten.etherscan.io/tx/0x7593c60cf56e6e980f8b170d103ad6891c7d5c49ca2989457ba0adb35a1d427c) you can see that it's not much different from `createCurrency`. Let's open the [IssuanceFactory](https://ropsten.etherscan.io/address/0xd352492ebeb9fad92147a3719766d7afe38fe26e#readContract) contract in Etherscan. As I did before, I can query read-only functions in Etherscan without a wallet. Querying the created CC in the `currencyMap` I see the usual data about the currency. But there's another map I want to check, it's called `issueMap`. Cool, let's query that:
 
-![mew_readIssuanceFactory.png](assets/screenshots/mew_readIssuanceFactory.png)
+![mew_readIssuanceFactory.png](assets/chapter_3/screenshots/mew_readIssuanceFactory.png)
 
 Under the "[ issueMap method Response ]" you see the response. This map holds additional data that describes the currency issuance. I filled most of them with the `createIssuance` transaction, the other are derived from this data.
 - `endTime` is calculated as `startTime` + `duration`.
@@ -60,7 +60,7 @@ The one thing you should already known is that before proceeding you should appr
 
 Now I call the `participate` function of `IssuanceFactory`. There's multiple implementations for this function, and I take the one which takes two parameters - `token` and `clnAmount`. Maybe someday I'll have the time to talk about those functions with less arguments. They are intended for further smart contract development, so as users we can ignore them. Back into business, I participate with 1000 CLN.
 
-![mew_participate](assets/screenshots/mew_participate.png)
+![mew_participate](assets/chapter_3/screenshots/mew_participate.png)
 
 The [transaction](https://ropsten.etherscan.io/tx/0x11d2da2e2b9c83966996d49c4e08912a700d5d3cbdf21dc8d7b472f7ae98b2b6) looks pretty interesting, it really reminds the [insertCLNtoMarketMaker](https://ropsten.etherscan.io/tx/0x350fe7bad490baa8a0446c8f5f76bb913b8238fcd882832bb7b4b3e354d1b9c6) transaction we did in [part one](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#inserting-cln-to-the-currencyfactory). As before, 1000 CLN have transferred from my account to the `IssuanceFactory` and then to the dedicated `MarketMaker`. In return ~ 1139 CC was released from the `MarketMaker` to `IssuanceFactory`, but then just ~254 CC was sent to back to me.  Interesting 🤔.. I think I was hoping for more seeing that bunch of CLN got released. But this aligns with the promised exchange rate, 1000 CLN * ~0.254 = ~254 CC.
 
@@ -79,3 +79,28 @@ Can I put Uncle Sam poster here? Well I think I can.. So I want *you* for the [C
 ![Uncle_Sam](https://upload.wikimedia.org/wikipedia/commons/f/f3/Uncle_Sam_%28pointing_finger%29.jpg)
 
 *DISCLAIMER*: If you don't want CrowdCoin, feel free to participate in the issuance of other currency, or create your own one. Actually, even if you bough CrowdCoin, I pursue you to do the whole tutorial on your own.
+
+
+#### CLN Refund
+
+There's a possibility that the soft cap will not be reached during the issuance, in that case the invested CLN can be refunded. For example I [created](https://ropsten.etherscan.io/tx/0xf868b8e8111ae8b81cb009ab00d9881ed0d7323157657717cde8a40d24133bf6) another coin. I called it BadCoin to give a hint that this currency is not going to be a great success :sweat_smile:. So I was the only one who [participated](https://ropsten.etherscan.io/tx/0xd168218f9ee6574e01c0f60ad9a14624af2f8b864a3b3d61442740d6e1caaa03) in the issuance, and the soft cap of 5000 CLN wasn't hit. It's obvious that nobody will use my coin, and I cannot call `finalize` to open the market because the issuance was unsuccessful. Clearly, I want my CLN back.
+
+That's what `refund` function is meant for. After the unsuccessful issuance is over, every CC holder can execute the `refund` function to exchange back CC to CLN. To use `refund`, first you need to approve the `IssuanceFactory` to use your CC, just like with the CLN tokens. But the BadCoin [contract](https://ropsten.etherscan.io/address/0xaef9c2cbd0603a4727e891870f6a90869974865b) is unverified, so it doesn't contain the contract's ABI. What should we do? Well, looking into the reference docs of [ColuLocalCurrency](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/ColuLocalCurrency.md) (the CC's contract) and [ColuLocalNetwork](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/ColuLocalNetworkSale.md) (the CLN contract) I see that their specifications are very alike. Both of them comply to the ERC20 token standard, so both of them have got the same functions of `approve`, `allowance`, `transfer`, `transferFrom` and etc. I wrote a little about these methods in [chapter one](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#a-few-words-about-erc20). In short, it means that I can take the [ABI](https://ropsten.etherscan.io/address/0x41c9d91e96b933b74ae21bcbb617369cbe022530#code) of the CLN contract for the CC contract. Then I [approve](https://ropsten.etherscan.io/tx/0x8301624e278df7c2b33d90d40f06faed86da19cd7eaac5ae2cd2cf3cfb23d851) 10000 tokens of BadCoin for `IssuanceFactory` (I can approve more than my balance), that's how it looks like:
+
+![mew_participate](assets/chapter_3/screenshots/mew_approve.png)
+
+If you don't sure how much CC tokens you have, you can call the read-only `balanceOf` method on the same CC contract:
+
+![mew_participate](assets/chapter_3/screenshots/mew_balanceOf.png)
+
+ Another way is to check the [participate](https://ropsten.etherscan.io/tx/0xd168218f9ee6574e01c0f60ad9a14624af2f8b864a3b3d61442740d6e1caaa03) transaction, here you can see that I've got ~254 BC tokens, multiplying it by 1e18 gives the same number. Now we can proceed to the refund:
+
+ ![mew_participate](assets/chapter_3/screenshots/mew_refund.png)
+
+ Investigating the [transaction](0x9229cd653123b33ece8972ec6f4285d4bbe76d4be42cb09b19510c3e9672b300) we can see that:
+ - I transferred ~254 BC tokens to `IssuanceFactory`
+ - The `IssuanceFactory` transferred back ~1,139 BC tokens to the `MarkerMaker`. So with mine tokens, it transferred back the surplus also.
+ - In the opposite direction, 1000 CLN transferred from the `MarketMaker` to `IssuanceFactory`.
+ - then `IssuanceFactory` transferred that 1000 CLN back to me.
+
+ Sweet, I've got my CLN back. No money lost :ok_hand:. But what's the future of my BadCoin? There's no way to acquire more coins - the issuance is over so no once can participate anymore, and the `MarketMaker` can't be open. Though the `IssuanceFactory` will continue to hold the token's data forever, practically, the BadCoin become a part of history.

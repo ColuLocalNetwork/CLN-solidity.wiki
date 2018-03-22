@@ -6,7 +6,7 @@ If you didn't get some tokens during the sale, you need to find someone to sell 
 - [forkdelta](https://forkdelta.github.io/)
 - [ddex.io](https://ddex.io/)
 
-*DISCLAIMER:* we advice you to have a solid understanding of decentralized exchanges before usage.
+*DISCLAIMER:* we advise you to have a solid understanding of decentralized exchanges before usage.
 
 ## Ropsten
 On testnet, the `ColuLocalNetworkSale` contract is implemented differently. The crowdsale is open for 10 years, everyone can participate (no whitelisting), and the tokens are immediately transferable. So let's get us some tCLN (test CLN)!
