@@ -92,7 +92,7 @@ It's ~1019 CC, so as expected the `IssuanceFactory` CC surplus have grown smalle
 
 ![etherscan_CLN_balanceOf](assets/chapter_3/screenshots/etherscan_CLN_balanceOf.png)
 
-Thats explains that 5000 CLN we saw before. That must be some other's issuance that bypassed the soft cap.
+Thats explains that 5000 CLN we saw before. That must be some other's issuance that bypassed the soft cap. Futhermore, if I participate once again, more CC will left the `IssuanceFactory` but more CLN will be added. It's clear that this exchange cannot hold forever, on some point the CC surplus of the `IssuanceFactory` will drain off. Then the promised price cannot be provided anymore, and that's why the hard cap was introduced. Actually, "that point when CC ends" is exactly the hard cap. Just do the rough math: ~1019 CC in the surplus reserve, ~254 CC for 1000 CLN is the exchange rate, when the CLN raised will reach 10000 the CC reserve will be 0.
 
 So, `MarketMaker` provides a variable exchange rate that is especially steep when the currency is created. This is good for a market, but during the issuance we are looking for a more stable model, the currency is not tradable anyway, so we can allow it without risks involved. The `IssuanceFactory` is acting like a custodian during the issuance: it holds the CLN surplus at first, and completes the CLN shortage later. This smooths the exchange rate, and, graphically speaking, turns the `MarketMaker` curve into a horizontal line without a slope.
 
