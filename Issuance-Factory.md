@@ -102,18 +102,7 @@ Thats explains that 5000 CLN we saw before. That must be some other issuance tha
 
 The `MarketMaker` provides a variable exchange rate that is especially steep when the currency is created. This is good for an open market, but during the issuance we can benefit more from something different. I think that the model we introduced with the `IssuanceFactory` is suitable for the issuance of community currencies with a big number of participants.
 
- The `IssuanceFactory` is acting like a custodian during the issuance: it holds the CLN surplus at first, and completes the CLN shortage later. This smooths the exchange rate, and, graphically speaking, turns the rate curve into a horizontal line without a slope.
-
-### Call For Action
-
-In the following days my currency might raise the minimum of 5000 CLN tokens and become the first currency issued by the CLN community. On the other hand, it might fail and become a useless combination of bits, kept on the Ethereum platform just as a record of history. Who's deciding? You!
-
-Can I put Uncle Sam poster here? Well I think I can.. So I want *you* for the [CrowdCoin](https://ropsten.etherscan.io/token/0x5fa2af694766270f1abc4f9f59b6e53f92b2cca1):
-
-![Uncle_Sam](https://upload.wikimedia.org/wikipedia/commons/f/f3/Uncle_Sam_%28pointing_finger%29.jpg)
-
-*DISCLAIMER*: If you don't want CrowdCoin, feel free to participate in the issuance of other currency, or create your own one. Actually, even if you bough CrowdCoin, I pursue you to do the whole tutorial on your own.
-
+The `IssuanceFactory` is acting like a custodian during the issuance: it holds the CLN surplus at first, and completes the CLN shortage later. This smooths the exchange rate, and, graphically speaking, turns the rate curve into a horizontal line without a slope.
 
 #### CLN Refund
 
