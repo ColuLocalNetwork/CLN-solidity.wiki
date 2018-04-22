@@ -104,6 +104,11 @@ The `MarketMaker` provides a variable exchange rate that is especially steep whe
 
 The `IssuanceFactory` is acting like a custodian during the issuance: it holds the CLN surplus at first, and completes the CLN shortage later. This smooths the exchange rate, and, graphically speaking, turns the rate curve into a horizontal line without a slope.
 
+### Issuance Outcomes
+
+#### Finalizing the issuance
+Overall, the issuance of the CrowdCoin went pretty well. It passed the soft cap, reaching eventually 6000 CLN. Now I need to open the market, like we did in [part one](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#finish-and-open-the-market). This is done calling the `finalize` method. This method can be called only once by the currency issuer, also the issuance has to be over and be successful. So I'm calling this method, giving `CrowdCoin`'s address as an argument. The [transaction](https://ropsten.etherscan.io/tx/0xb2e019fce71fcc66b19d47cbb2724b93121d9954501d8ae18cda416631842e38) is pretty suprising :tada:. Remember the remainder of ~1019 CC and 1000 CLN? Since the issuance was successful, all this surplus have got transferred to the issuer! The purpose of these funds is to develop the community, generate value to the new community currency, and pay variable expenses. For example, the issur can distribute the tokens to the early adopters, thus expanding the community with new businesses and users.
+
 #### CLN Refund
 
 There's a possibility that the soft cap will not be reached during the issuance, in that case the invested CLN can be refunded. For example I [created](https://ropsten.etherscan.io/tx/0xf868b8e8111ae8b81cb009ab00d9881ed0d7323157657717cde8a40d24133bf6) another coin. I called it BadCoin to give a hint that this currency is not going to be a great success :sweat_smile:. So I was the only one who [participated](https://ropsten.etherscan.io/tx/0xd168218f9ee6574e01c0f60ad9a14624af2f8b864a3b3d61442740d6e1caaa03) in the issuance, and the soft cap of 5000 CLN wasn't hit. It's obvious that nobody will use my coin, and I cannot call `finalize` to open the market because the issuance was unsuccessful. Clearly, I want my CLN back.
