@@ -24,7 +24,7 @@ The tutorial is divided into several parts:
 #### Ropsten Test Network
 - [ColuLocalNetwork](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/ColuLocalNetwork.md) -  [0x41c9d91e96b933b74ae21bcbb617369cbe022530](https://ropsten.etherscan.io/address/0x41c9d91e96b933b74ae21bcbb617369cbe022530)
 - [ColuLocalNetworkSale](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/ColuLocalNetworkSale.md) - [0xa973fa1cF412AC6A76C749aA6E1fcA7251814A48](https://ropsten.etherscan.io/address/0xa973fa1cF412AC6A76C749aA6E1fcA7251814A48)
-- [CurrencyFactory](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/CurrencyFactory.md) - [0x7b2cbec58653aaf79842b80ed184b2ecb4e17d59](https://ropsten.etherscan.io/address/0x7b2cbec58653aaf79842b80ed184b2ecb4e17d59)
+- [CurrencyFactory](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/CurrencyFactory.md) - [0x7b2cbec58653aaf79842b80ed184b2ecb4e17d59](https://ropsten.etherscan.io/address/0xA1F05144f9d3298a702c8EEE3ca360bc87d05207)
 - [IssuanceFactory](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/IssuanceFactory.md) - [0xd352492ebeb9fad92147a3719766d7afe38fe26e](https://ropsten.etherscan.io/address/0xd352492ebeb9fad92147a3719766d7afe38fe26e)
 - [EllipseMarketMakerLib](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/EllipseMarketMakerLib.md) - [0x30724fa809d40330eacab9c7ebcfb2a0058c381c](https://ropsten.etherscan.io/address/0x30724fa809d40330eacab9c7ebcfb2a0058c381c)
 
