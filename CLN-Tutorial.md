@@ -33,6 +33,6 @@ The tutorial is divided into several parts:
 
 - [ColuLocalNetwork](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/ColuLocalNetwork.md) - [0x4162178B78D6985480A308B2190EE5517460406D](https://etherscan.io/address/0x4162178b78d6985480a308b2190ee5517460406d)
 - [ColuLocalNetworkSale](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/ColuLocalNetworkSale.md) - [0x12321Fb3e2548b03eaD42F09cAb239cff377b4e2](https://etherscan.io/address/0x12321fb3e2548b03ead42f09cab239cff377b4e2)
-- [CurrencyFactory](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/CurrencyFactory.md) - [0x21851f9970e333cbc253ba2c7ef953219c479ab7](https://etherscan.io/address/0x21851f9970e333cbc253ba2c7ef953219c479ab7)
+- [CurrencyFactory](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/CurrencyFactory.md) - [0xE3e3bed21fC39d0915f66509eD0AAc05dB6d6454](https://etherscan.io/address/0xE3e3bed21fC39d0915f66509eD0AAc05dB6d6454)
 - [IssuanceFactory](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/IssuanceFactory.md) - [0xe3444f1aac1a37b8cce47db260d1c6e25a2f627b](https://etherscan.io/address/0xe3444f1aac1a37b8cce47db260d1c6e25a2f627b)
 - [EllipseMarketMakerLib](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/EllipseMarketMakerLib.md) - [0xc70636e0886eC4a4F2B7e42aC57ccD1B976352d0](https://etherscan.io/address/0xc70636e0886ec4a4f2b7e42ac57ccd1b976352d0)
