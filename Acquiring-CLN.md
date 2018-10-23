@@ -8,7 +8,7 @@ CLN is traded on the following exchanges:
 - [etherdelta](https://etherdelta.com/) / [forkdelta](https://forkdelta.github.io/)
 - [IDEX](https://idex.market)
 
-Liqui and HitBTC are centralized, while Bancor, etherdelta and Idex are decentralized exchanges. Choose the one suits you the most.
+Liqui and HitBTC are centralized, while Bancor, etherdelta and Idex are decentralized exchanges powered by smart contracts.
 
 ## Ropsten
 On Ropsten, the `ColuLocalNetworkSale` contract is implemented differently. The crowdsale is open for 10 years, everyone can participate (no whitelisting), and the tokens are immediately transferable.
