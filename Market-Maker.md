@@ -4,7 +4,7 @@ What is a market maker, or should I say who is this? Let's look into [wikipedia]
 
 >A market maker or liquidity provider is a company or an individual that quotes both a buy and a sell price in a financial instrument or commodity held in inventory, hoping to make a profit on the bid-offer spread, or turn
 
-Maybe some of the readers are proficient in economy, but I suppose some are not. So before writing about Colu's market making I'd like to explain this broad definition.
+Maybe some of the readers are proficient in economy, but I suppose some are not. So before writing about CLN's market making I'd like to explain this broad definition.
 
 To "quote" just means to give a specific price for a commodity. And the market maker gives both buy and sell prices. While most of the traders buy or sell a commodity, the market maker is willing to do both. Strange, but let's give an example everyone is acquainted with - the dollar/"your local currency" exchange booth. When I traveled to Mexico I used them multiple times along the way, trading dollars to pesos. Each one of them have provided a different exchange rate and it was kind of hard to find an optimal one. You can read more about [spread](https://en.wikipedia.org/wiki/Bid%E2%80%93ask_spread), but I guess you can imagine how these guys make money.
 
@@ -13,11 +13,11 @@ Giving both buy and sell prices is what "builds the market", making the commodit
 
 > Degree to which an asset or security can be quickly bought or sold (Investopedia)
 
-Currencies and stocks have got high liquidity that supported by various market players, they are very fast to exchange. Real estate liquidity is much lower, for example it takes much more effort to sell a house. To be useful, currency should have a superb liquidity, and there's were community currencies in general fail. A community currency have got a limited amount of holders by it's definition. As you saw in the [previous part](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory) it can be just the issuer.
+Currencies and stocks have got high liquidity that supported by various market players, they are very fast to exchange. Real estate liquidity is much lower, for example it takes much more effort to sell a house. To be useful, currency should have a superb liquidity, and there's were community currencies in general fail. A community currency have got a limited amount of holders by it's definition. As you saw in the [previous part](https://github.com/ColuLocalNetwork/CLN-solidity/wiki/Currency-Factory) it can be just the issuer.
 
 It was a crucial issue to solve to get the local economy running. So the autonomous liquidity provider, or how we call it - a Mechanical Market Maker, was initiated. Mechanical Market Maker provides immediate exchange between CLN and the Community Currency, while the exchange rate is calculated by a mathematical formula. With every Community Currency issued, a dedicated Market Maker is created. In contrast to market maker's definition, this Market Maker doesn't make profit, but solely provides liquidity. As we saw in the previous part, extracting CLN from the `CurrencyFactory` resulted in the initial amount of CLN. Implemented as smart contract you only pay for Gas to subsist the Ethereum platform.
 
-Colu is not the only one in the autonomous liquidity domain. With the evolution of smart contracts, many others like [Bancor](https://www.bancor.network/) or [Stablecoin](http://cdetr.io/smart-markets/), have presented their ideas, formulas and liquidity providers. Though every technology must be viewed in the context of the problem it solves. Infinite number of formulas are possible, but our aim was to conceive one that assist in the development of local communities.
+CLN is not the only one in the autonomous liquidity domain. With the evolution of smart contracts, many others like [Bancor](https://www.bancor.network/) or [Stablecoin](http://cdetr.io/smart-markets/), have presented their ideas, formulas and liquidity providers. Though every technology must be viewed in the context of the problem it solves. Infinite number of formulas are possible, but our aim was to conceive one that assist in the development of local communities.
 
 
 ### Recap
@@ -25,9 +25,9 @@ Colu is not the only one in the autonomous liquidity domain. With the evolution 
 After such an introduction, let's get back technical. In the last chapter we issued a new currency and exchanged CLN to CC calling `insertCLNtoMarketMaker`. Do you remember that [transaction](https://ropsten.etherscan.io/tx/0x350fe7bad490baa8a0446c8f5f76bb913b8238fcd882832bb7b4b3e354d1b9c6)? Here I exchanged 1000 CLN for ~1339 CC. But if the currency was created with a different supply, the exchange rate is going to be different too. [Mark](https://twitter.com/smargon), for example, [created](https://etherscan.io/tx/0xe444c7b274e937bf97484d480c6eb5d0859e5754164ea911c68138280364234d) a currency with a total supply of 10,000. So for 100 CLN he [received](https://etherscan.io/tx/0xb565b4f820efd0298158d023a43ef28b9cfc5caf62b4a1fc17bf0169a324003f) only ~3 TAC (his Community Currency). We will dive soon into the "why", but the intuition here is because his currency has much smaller supply, every TAC token is much more valuable than my CC.
 
 
-In the last tutorial's chapter we eventually open the market for public, if you have not done so please view the [corresponding section](https://github.com/colucom/CLN-solidity/wiki/Currency-Factory#finish-and-open-the-market). Without opening the market for public, direct interaction with the `MarketMaker` is restricted - all following transactions will fail. As a recap let's explore `CurrencyFactory` through Etherscan's [Read Smart Contract](https://ropsten.etherscan.io/address/0x7b2cbec58653aaf79842b80ed184b2ecb4e17d59#readContract) tab. Here you see contract's data and the read-only functions that can be called because they don't mutate the contract's state. My CC address is `0x8611c307F3b88040Aa4E73E8e2c5DB303ca81701`, let's see if `CurrencyFactory` supports this token. I fill this address in the field next to `supportsToken` function and press query. Here's how it looks:
+In the last tutorial's chapter we eventually open the market for public, if you have not done so please view the [corresponding section](https://github.com/ColuLocalNetwork/CLN-solidity/wiki/Currency-Factory#finish-and-open-the-market). Without opening the market for public, direct interaction with the `MarketMaker` is restricted - all following transactions will fail. As a recap let's explore `CurrencyFactory` through Etherscan's [Read Smart Contract](https://ropsten.etherscan.io/address/0x7b2cbec58653aaf79842b80ed184b2ecb4e17d59#readContract) tab. Here you see contract's data and the read-only functions that can be called because they don't mutate the contract's state. My CC address is `0x8611c307F3b88040Aa4E73E8e2c5DB303ca81701`, let's see if `CurrencyFactory` supports this token. I fill this address in the field next to `supportsToken` function and press query. Here's how it looks:
 
-![etherscan_read](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/etherscan_read.png)
+![etherscan_read](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/etherscan_read.png)
 
 You can see that the answer for `supportsToken` is `true`. So we're good. CLN and all tokens that were created using the `CurrencyFactory` are supported. After that I put the same address and query the `currencyMap`, and receive data related to the currency: name, decimals, totalSupply, etc. You can see it above, under "[currencyMap method Response]". I can be assured that this is indeed the currency I created cause I'm the owner. This is also a quick way to get `MarketMaker` address, it appears as `mmAddress` field.
 
@@ -37,26 +37,26 @@ I created a new Ethereum [account](https://ropsten.etherscan.io/address/0x28ef70
 
 Now let's interact directly with the `MarketMaker` contract. Opening the contract in Etherscan I see it's not verified and there's no ABI in the "Contract Code" tab, just the bytecode. Why is that :confused:? If we remember the first part, that contract was created by the `CurrencyFactory` when I issued the Community Currency. Contract verification is a process done manually by a developer (most of the time), we can't expect every contract to be verified.
 
-Fortunately, `MarketMaker`'s logic sits in the [EllipseMarketMakerLib](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/EllipseMarketMakerLib.md) contract. Every dedicated `MarketMaker` holds data that relates to the concrete Community Currency, but uses the logic of `EllipseMarketMakerLib` to calculate the exchange rate. This makes creation of new currencies relatively inexpensive, because less logic in contract means less data, means less fees. In particular, this means that `EllipseMarketMakerLib` [contract](https://ropsten.etherscan.io/address/0x30724fa809d40330eacab9c7ebcfb2a0058c381c#code) and `MarketMaker` have the same ABI. So I use `EllipseMarketMakerLib`'s' ABI for the contract address of my `MarketMaker`. Here's a screenshot to bear the confusion you might have:
+Fortunately, `MarketMaker`'s logic sits in the [EllipseMarketMakerLib](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/reference/EllipseMarketMakerLib.md) contract. Every dedicated `MarketMaker` holds data that relates to the concrete Community Currency, but uses the logic of `EllipseMarketMakerLib` to calculate the exchange rate. This makes creation of new currencies relatively inexpensive, because less logic in contract means less data, means less fees. In particular, this means that `EllipseMarketMakerLib` [contract](https://ropsten.etherscan.io/address/0x30724fa809d40330eacab9c7ebcfb2a0058c381c#code) and `MarketMaker` have the same ABI. So I use `EllipseMarketMakerLib`'s' ABI for the contract address of my `MarketMaker`. Here's a screenshot to bear the confusion you might have:
 
-![mew_MarketMaker](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/mew_MarketMaker.png)
+![mew_MarketMaker](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/mew_MarketMaker.png)
 
 Also you can see that I call contract's function  `openForPublic`, to be sure that I can exchange CLN/CC through this contract. I'm not sending a transaction because it's a `view` (read-only) function, but we already used `view` functions before when we interacted with `CurrencyFactory` on Etherscan. These function calls interact with the Ethereum platform trough [JSON-RPC](https://github.com/ethereum/wiki/wiki/JSON-RPC) and don't get propagated to every node, so there's no Gas to pay.
 
 Another `view` function I want to try is `getCurrentPrice`, calling it I get an answer of 569672901914775677. This means that for 1 CLN we get 569672901914775677 / 1e18 = ~0.57 CC. It's a bit clumsy, but was implemented that way because Solidity's lack of support for real numbers.
 
 
-Just like I did in part one of the tutorial, I need to approve `MarketMaker` to use my CLN. I call `approve` function of [ColuLocalNetwork](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/ColuLocalNetwork.md) contract, fill in the amount I wish to exchange and specify `MarketMaker` address as the spender. If you aren't sure why we're doing this, please read "A Few Words About ERC20" section of the first part.
+Just like I did in part one of the tutorial, I need to approve `MarketMaker` to use my CLN. I call `approve` function of [ColuLocalNetwork](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/reference/ColuLocalNetwork.md) contract, fill in the amount I wish to exchange and specify `MarketMaker` address as the spender. If you aren't sure why we're doing this, please read "A Few Words About ERC20" section of the first part.
 
 Investigating [transaction's](https://ropsten.etherscan.io/tx/0x4d59b4e0dfe3e853e94e0515bda6a0cac921b5db54ad52b2edf950d7c1c574d4) arguments you can see that the first one is my `MarketMaker` address - `000000000000000000000000b3f9a85d00fcb75be507da5efc0b91ed221e9bb9` and the second is the amount in hex (0xde0b6b3a7640000 = 1e18).
 
 
 The function that exchanges CLN/CC is called, surprisingly, `change`. There are multiple implementations with different arguments, I choose one that takes 3 arguments:
--  `_fromToken` -  [ColuLocalNetwork](https://github.com/colucom/CLN-solidity/blob/master/docs/reference/ColuLocalNetwork.md) address.
+-  `_fromToken` -  [ColuLocalNetwork](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/reference/ColuLocalNetwork.md) address.
 -  `_inAmount` - the amount of tokens I want to exchange.
 -  `_toToken` - the address of my `CommunityCurrency`
 
-![mew_change](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/mew_change.png)
+![mew_change](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/mew_change.png)
 
 Let's sign and send the transaction. Oh, look at [that](https://ropsten.etherscan.io/tx/0x9e3ef01e47e4a1d6af4d1fbcbcca6f0b7ed287476bddd7a26c174e97ae68788d), I did receive ~0.57 CC in exchange of 1 CLN.
 
@@ -77,7 +77,7 @@ The exchange rate of CLN/CC is a function with multiple variables, we'll get to 
 
 But actually there's a simple way. I'll explain how it works in the next section, for now we just use the `quote` function. It calculates the exact amount of CC you will get for the specific amount of CLN (and vice versa). Let's say I want to buy 1000 CLN (1e21 wei), first I do:
 
-![mew_quote](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/mew_quote.png)
+![mew_quote](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/mew_quote.png)
 
 It means that now for 1000 CLN I'm getting 471765614363247798186 / 1e18 = ~471.76 CC. Do you remember that in the first part I've got 1139 CC for 1000 CLN? That change is pretty rough because there's an edge case when the CC is issued (no CLN have been inserted).
 
@@ -106,7 +106,7 @@ There are four variables that affect the exchange rate:
 
 These four variables should apply to the formula:
 
-![ellipse](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/formulas/ellipse.gif)
+![ellipse](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/formulas/ellipse.gif)
 
 As I said, S1 and S2 are constants. So if denoted `x = S1 - R1` and `y = S2 - R2`, we get an [ellipse equation](https://en.wikipedia.org/wiki/Ellipse#Equation), that's why the contract is called Ellipse Market Maker :open_mouth: !
 
@@ -158,7 +158,7 @@ Q.E.D. :white_check_mark:
 
 Showing you just the derived formula for `getCurrentPrice`, it is:
 
-![price](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/formulas/price.gif)
+![price](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/formulas/price.gif)
 
 Oh don't ask me how we did this (read the whitepaper). The important thing here is because S1 and S2 are constants, price is expressed as a function of R1. And this is great because, as you know, one variable functions are simple and easy to use.
 
@@ -176,13 +176,13 @@ Comparing this price to a `getCurrentPrice` answer, we're getting a really close
 
  CC Price with CLN reservoir from 1 to 10000 CLN:
 
- ![CC_price](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/graphs/CC_price.png)
+ ![CC_price](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/graphs/CC_price.png)
 
 As you see, initially the price climbs steeply, but then the amplitude kind of stays the same.
 
 That's the same function over the domain of 1 to 1e6:
 
-![CC_price2](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/graphs/CC_price2.png)
+![CC_price2](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/graphs/CC_price2.png)
 
 It's important to note that the maximum for CLN reserve is S1 and not 1e6, but you see the pattern. I call this pretty stable.
 
@@ -192,7 +192,7 @@ As we saw before, `quote` function calculates how much of token1 received in exc
 
 If we poke a little the ellipse equation we can present a formula for R2:
 
-![reservoir2](https://github.com/colucom/CLN-solidity/blob/master/docs/assets/formulas/reservoir2.gif)
+![reservoir2](https://github.com/ColuLocalNetwork/CLN-solidity/blob/master/docs/assets/formulas/reservoir2.gif)
 
 
 This is the formula that `quote` internally uses, it's even implemented in the smart contract as `calcReserve` function.
